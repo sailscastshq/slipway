@@ -504,7 +504,7 @@ function createUrl() {
             type="text"
             aria-label="Search records"
             placeholder="Search records..."
-            class="w-full border-b border-dashed border-gray-200 bg-transparent px-1 py-1.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-400 focus:outline-none dark:border-gray-700 dark:text-white dark:placeholder-gray-500 dark:focus:border-gray-600 sm:w-64"
+            class="focus:border-brand dark:focus:border-brand w-full rounded-none border-0 border-b border-dashed border-gray-200 bg-transparent px-1 py-1.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 dark:border-gray-700 dark:text-white dark:placeholder-gray-500 sm:w-64"
           />
           <BareSelect
             v-if="lenses?.length > 0"
