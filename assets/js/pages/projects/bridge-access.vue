@@ -358,10 +358,17 @@ function timeAgo(timestamp) {
                 autocomplete="email"
                 placeholder="editor@example.com"
                 :disabled="!app.bridgeEnabled || inviteForm.processing"
-                class="min-h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-950 placeholder-gray-400 outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-100 disabled:cursor-not-allowed disabled:bg-gray-50 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:focus:border-gray-600 dark:focus:ring-gray-900 dark:disabled:bg-gray-900"
+                :aria-invalid="inviteForm.errors.email ? 'true' : undefined"
+                :aria-describedby="
+                  inviteForm.errors.email
+                    ? 'bridge-invite-email-error'
+                    : undefined
+                "
+                class="focus:border-brand min-h-10 dark:focus:border-brand w-full rounded-none border-0 border-b border-dashed border-gray-200 bg-transparent px-1 py-1.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 disabled:opacity-50 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
               />
               <p
                 v-if="inviteForm.errors.email"
+                id="bridge-invite-email-error"
                 class="mt-1.5 text-sm text-red-600 dark:text-red-400"
               >
                 {{ inviteForm.errors.email }}
