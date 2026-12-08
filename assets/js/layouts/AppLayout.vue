@@ -213,6 +213,7 @@ const showUpdateModal = ref(false)
 
 // Active deployments tracking (SSE-based — no polling)
 const activeDeployments = new Map()
+const deploymentSnapshotReady = ref(false)
 const deploymentFavicon = createDeploymentFaviconManager()
 const operationalToastClass =
   'block overflow-visible bg-transparent p-0 shadow-none ring-0 dark:bg-transparent'
@@ -251,8 +252,13 @@ const { close: disconnectDeploymentStream } = useEventSource(
   loggedInUser ? '/api/v1/deployments/active/stream' : null,
   {
     immediate: !!loggedInUser,
+    onError() {
+      deploymentSnapshotReady.value = false
+    },
     onMessage(data) {
-      if (data.deployments) {
+      if (data.closed || data.error) deploymentSnapshotReady.value = false
+      if (Array.isArray(data.deployments)) {
+        deploymentSnapshotReady.value = true
         deploymentFavicon.replaceActiveDeployments(data.deployments)
 
         // Only add new deployments, don't remove ones we're already tracking
@@ -318,7 +324,10 @@ watch(() => page.url, closeMobileMenu)
 </script>
 
 <template>
-  <div class="flex h-screen overflow-hidden bg-white dark:bg-gray-950">
+  <div
+    class="flex h-screen overflow-hidden bg-white dark:bg-gray-950"
+    :data-deployment-snapshot="deploymentSnapshotReady ? 'ready' : 'waiting'"
+  >
     <!-- Mobile navigation is modal; desktop navigation remains a landmark. -->
     <Sheet
       v-if="loggedInUser"

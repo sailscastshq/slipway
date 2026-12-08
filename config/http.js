@@ -43,6 +43,7 @@ module.exports.http = {
      *                                                                          *
      ***************************************************************************/
     order: [
+      'pwaWorker',
       'cookieParser',
       'session',
       'bodyParser',
@@ -56,6 +57,7 @@ module.exports.http = {
     // CLI calls authenticate with Bearer tokens, not browser pages. Sails runs
     // CSRF before policies, so give those non-browser requests a valid token
     // without exempting the shared /api/v1 routes used by the dashboard.
+    pwaWorker: require('../api/lib/pwa-worker'),
     bearerTokenCsrfBridge: function (req, _res, next) {
       if (!hasUnsafeMethod(req) || !hasBearerToken(req) || !req.session) {
         return next()

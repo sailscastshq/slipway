@@ -1,6 +1,9 @@
 import { createApp, h } from 'vue'
 import { createInertiaApp, router } from '@inertiajs/vue3'
 import '~/css/app.css'
+import { mountPwaUpdates } from './pwa-updates'
+
+mountPwaUpdates(router)
 
 /* global __webpack_public_path__ */
 if (typeof window !== 'undefined' && window.__SLIPWAY_ASSET_PREFIX__) {
