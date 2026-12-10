@@ -1,6 +1,10 @@
 <script setup>
 import { ref, watch } from 'vue'
-const props = defineProps({ appearance: Object, name: String })
+const props = defineProps({
+  appearance: Object,
+  name: String,
+  markOnly: Boolean
+})
 const failedLight = ref(false)
 const failedDark = ref(false)
 watch(
@@ -25,18 +29,26 @@ watch(
     >
       <img
         :src="appearance.logoLight"
-        :alt="appearance.logoText || ''"
+        :alt="markOnly ? '' : appearance.logoText || ''"
         class="app-logo-light max-w-28 h-7 object-contain"
         @error="failedLight = true"
       />
       <img
         v-if="appearance.logoDark && !failedDark"
         :src="appearance.logoDark"
-        :alt="appearance.logoText || ''"
+        :alt="markOnly ? '' : appearance.logoText || ''"
         class="app-logo-dark max-w-28 h-7 object-contain"
         @error="failedDark = true"
       />
     </span>
-    <span class="truncate">{{ appearance?.displayName || name }}</span>
+    <span
+      :class="
+        markOnly && appearance?.logoLight && !failedLight
+          ? 'sr-only'
+          : 'truncate'
+      "
+    >
+      {{ appearance?.displayName || name }}
+    </span>
   </span>
 </template>

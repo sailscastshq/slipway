@@ -2,6 +2,7 @@
 import { bearingUrl } from '@/lib/bearing-url'
 import AppAppearance from '@/components/appearance/AppAppearance.vue'
 import AppBrand from '@/components/appearance/AppBrand.vue'
+import BearingCredit from '@/components/BearingCredit.vue'
 
 import { Head } from '@inertiajs/vue3'
 import { computed, onUnmounted, ref } from 'vue'
@@ -213,7 +214,7 @@ function isoDate(value) {
           <a
             :href="app.homeUrl"
             class="min-w-0 max-w-[45%] text-sm font-semibold tracking-tight"
-            ><AppBrand :appearance="appearance" :name="app.name"
+            ><AppBrand :appearance="appearance" :name="app.name" mark-only
           /></a>
           <div class="flex items-center gap-5 text-sm">
             <a
@@ -382,14 +383,7 @@ function isoDate(value) {
             v-if="!embedded"
             class="mt-16 text-center text-xs text-gray-400"
           >
-            <a
-              href="https://docs.sailscasts.com/slipway"
-              target="_blank"
-              rel="noreferrer"
-              class="transition hover:text-gray-600 dark:hover:text-gray-300"
-            >
-              Powered by Slipway
-            </a>
+            <BearingCredit />
           </footer>
         </div>
       </main>
