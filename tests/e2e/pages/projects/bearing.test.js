@@ -1391,8 +1391,28 @@ test(
     await hostUpdatesButton.click()
     await expect(widgetFrame).toHaveAttribute(
       'src',
+      '/bearing/updates/p/search-is-faster-and-calmer?embedded=1'
+    )
+    const embeddedUpdates = page.raw.frameLocator(
+      '[data-slipway-bearing-widget] iframe'
+    )
+    await expect(
+      embeddedUpdates.getByRole('heading', {
+        name: 'Search is faster and calmer',
+        exact: true
+      })
+    ).toBeVisible()
+    await widget.getByRole('button', { name: 'Updates', exact: true }).click()
+    await expect(widgetFrame).toHaveAttribute(
+      'src',
       '/bearing/updates?embedded=1'
     )
+    await expect(
+      embeddedUpdates.getByRole('link', {
+        name: 'Search is faster and calmer',
+        exact: true
+      })
+    ).toBeVisible()
     await widget.locator('[data-trigger]').click()
     await expect(hostUpdatesButton).toBeFocused()
     await expect(widgetTrigger).toBeHidden()
