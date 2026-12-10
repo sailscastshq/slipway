@@ -273,6 +273,47 @@ test(
     await expect(widgetRoot.locator('dialog')).not.toBeVisible()
     await page.resize(1440, 1100)
 
+    // The account-menu What's new event opens the article, not the archive.
+    await page.raw.evaluate(() =>
+      window.dispatchEvent(
+        new CustomEvent('slipway:bearing:open', {
+          detail: { surface: 'updates' }
+        })
+      )
+    )
+    await expect(
+      content.getByRole('heading', {
+        name: 'A calmer way to create',
+        exact: true
+      })
+    ).toBeVisible()
+    await widgetRoot
+      .getByRole('button', { name: 'Updates', exact: true })
+      .click()
+    await expect(
+      content.getByRole('link', { name: 'A calmer way to create', exact: true })
+    ).toBeVisible()
+    await page.raw.keyboard.press('Escape')
+    await expect(widgetRoot.locator('dialog')).not.toBeVisible()
+
+    const updatePath = '/bearing/updates/p/a-calmer-way'
+    for (const theme of ['light', 'dark']) {
+      await page.goto(`${updatePath}?embedded=1&appearanceMode=${theme}`)
+      const article = page.raw.locator('article > footer')
+      const mark = article.locator(`.app-logo-${theme}`)
+      await expect(mark).toBeVisible()
+      await expect(
+        article.locator(`.app-logo-${theme === 'light' ? 'dark' : 'light'}`)
+      ).toBeHidden()
+      await expect(
+        page.raw.getByRole('link', { name: /powered by slipway/i })
+      ).toHaveCount(0)
+    }
+    await page.goto(updatePath)
+    await expect(
+      page.raw.getByRole('link', { name: /powered by slipway/i })
+    ).toHaveCount(1)
+
     // Unsaved changes stay local; the reset draft also requires Save.
     await page.goto(`${base}/appearance`)
     await page.raw

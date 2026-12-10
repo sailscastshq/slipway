@@ -232,7 +232,10 @@ menu or toolbar:
 
 Bearing listens with event delegation, so buttons rendered after the bootstrap
 loads work too. Use `feedback`, `roadmap`, or `updates` as the requested surface.
-Unknown or disabled surfaces do nothing safely.
+Unknown or disabled surfaces do nothing safely. Opening `updates` from a host
+control or the launcher shows the latest published update when there is one.
+The panel’s **Updates** tab and the article’s **All updates** link still open
+the archive.
 
 Ordinary links remain ordinary navigation and are never intercepted. This makes
 it safe to offer the full Bearing page elsewhere, such as in the app footer:

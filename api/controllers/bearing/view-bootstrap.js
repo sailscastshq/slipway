@@ -187,16 +187,25 @@ function bearingBootstrap(widgetShell) {
         fresh = false
       }
 
-      function setSurface(surface) {
+      function setSurface(surface, { latest = false } = {}) {
         if (!surfaces[surface]) return false
         currentSurface = surface
         const url = new URL(surfaces[surface].path, window.location.href)
+        if (latest && surface === 'updates' && config.latestUpdate?.slug)
+          url.pathname += '/p/' + encodeURIComponent(config.latestUpdate.slug)
         if (appearance?.mode === 'host')
           url.searchParams.set('appearanceMode', currentMode)
-        if (frame.dataset.bearingSurface !== surface) {
-          frame.src = url.pathname + url.search
-          frame.dataset.bearingSurface = surface
+
+        const target = url.pathname + url.search
+        let framePath = frame.getAttribute('src')
+        try {
+          const location = frame.contentWindow?.location
+          if (location?.origin === window.location.origin)
+            framePath = location.pathname + location.search
+        } catch {
+          // Fall back to the requested source if a host policy isolates the frame.
         }
+        if (framePath !== target) frame.src = target
         frame.title = `${config.appName} ${surfaces[surface].label}`
         if (surface === 'updates') markLatestSeen()
         paintSurfaceNavigation()
@@ -222,7 +231,11 @@ function bearingBootstrap(widgetShell) {
         hostScrollState = null
       }
 
-      function openPanel(surface = openingView, nextOpener = null) {
+      function openPanel(
+        surface = openingView,
+        nextOpener = null,
+        options = {}
+      ) {
         if (!surfaces[surface]) return false
         const transition = ++transitionId
         clearTimeout(closeTimer)
@@ -239,7 +252,7 @@ function bearingBootstrap(widgetShell) {
         // layer, including when the browser makes the host document inert.
         panel.prepend(trigger)
         open = true
-        setSurface(surface)
+        setSurface(surface, options)
         if (!panel.open) panel.showModal()
         lockHostScroll()
         requestAnimationFrame(() => {
@@ -311,7 +324,7 @@ function bearingBootstrap(widgetShell) {
           return
         }
         event.preventDefault()
-        openPanel(surface, element)
+        openPanel(surface, element, { latest: surface === 'updates' })
       }
 
       function trapPanelFocus(event) {
@@ -351,7 +364,7 @@ function bearingBootstrap(widgetShell) {
       paintSurfaceNavigation()
       trigger.addEventListener('click', () => {
         if (open) closePanel()
-        else openPanel('updates', trigger)
+        else openPanel('updates', trigger, { latest: true })
       })
       trigger.addEventListener('focus', (event) => {
         if (
@@ -400,7 +413,9 @@ function bearingBootstrap(widgetShell) {
       window.addEventListener('slipway:bearing:open', (event) => {
         const surface = event.detail?.surface || openingView
         if (!surfaces[surface]) return
-        openPanel(surface, document.activeElement)
+        openPanel(surface, document.activeElement, {
+          latest: event.detail?.surface === 'updates'
+        })
       })
       window.addEventListener('storage', (event) => {
         if (event.key !== seenKey || !latestUpdateId) return
