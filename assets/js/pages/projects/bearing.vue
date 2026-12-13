@@ -928,7 +928,7 @@ onUnmounted(() => {
                   required
                   maxlength="140"
                   placeholder="What shipped?"
-                  class="min-h-12 w-full border-0 border-b border-dashed border-gray-300 bg-transparent px-0 text-xl font-semibold outline-none focus:border-gray-950 focus:outline-none focus:ring-0 focus-visible:outline-none dark:border-gray-700 dark:focus:border-white"
+                  class="focus:border-brand min-h-12 dark:focus:border-brand w-full rounded-none border-0 border-b border-dashed border-gray-200 bg-transparent px-0 text-xl font-semibold text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 disabled:opacity-50 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
                 />
               </div>
               <div>
@@ -941,7 +941,7 @@ onUnmounted(() => {
                   required
                   maxlength="280"
                   placeholder="A useful one-line summary"
-                  class="min-h-11 w-full border-0 border-b border-dashed border-gray-300 bg-transparent px-0 text-sm outline-none focus:border-gray-950 focus:outline-none focus:ring-0 focus-visible:outline-none dark:border-gray-700 dark:focus:border-white"
+                  class="focus:border-brand min-h-11 dark:focus:border-brand w-full rounded-none border-0 border-b border-dashed border-gray-200 bg-transparent px-0 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 disabled:opacity-50 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
                 />
               </div>
               <div>
@@ -1312,7 +1312,7 @@ onUnmounted(() => {
                     v-model="category.label"
                     type="text"
                     maxlength="24"
-                    class="min-h-10 w-full border-0 border-b border-dashed border-gray-300 bg-transparent px-0 text-sm font-medium focus:border-gray-950 focus:ring-0 dark:border-gray-700 dark:focus:border-white"
+                    class="focus:border-brand min-h-10 dark:focus:border-brand w-full rounded-none border-0 border-b border-dashed border-gray-200 bg-transparent px-0 text-sm font-medium text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 disabled:opacity-50 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
                   />
                 </label>
                 <div class="flex items-center gap-1">

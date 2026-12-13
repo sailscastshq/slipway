@@ -988,7 +988,7 @@ function shortDate(value) {
                           ? 'bearing-feedback-title-error'
                           : undefined
                       "
-                      class="bearing-feedback-composer-field w-full border-0 bg-transparent p-0 text-xl font-semibold tracking-tight text-gray-950 caret-gray-950 placeholder:font-medium placeholder:text-gray-300 dark:text-white dark:caret-white dark:placeholder:text-gray-500 sm:text-2xl"
+                      class="bearing-feedback-composer-field focus:border-brand dark:focus:border-brand aria-invalid:border-red-500 dark:aria-invalid:border-red-400 w-full rounded-none border-0 border-b border-dashed border-gray-200 bg-transparent px-0 py-1.5 text-xl font-semibold tracking-tight text-gray-950 caret-gray-950 placeholder:font-medium placeholder:text-gray-300 focus:outline-none focus:ring-0 disabled:opacity-50 dark:border-gray-700 dark:text-white dark:caret-white dark:placeholder:text-gray-500 sm:text-2xl"
                       @input="handleTitleInput"
                     />
                   </label>
@@ -1015,7 +1015,7 @@ function shortDate(value) {
                       rows="2"
                       maxlength="5000"
                       placeholder="Add details (optional)"
-                      class="bearing-feedback-composer-field w-full resize-none border-0 bg-transparent p-0 text-sm leading-6 text-gray-700 caret-gray-950 placeholder:text-gray-300 dark:text-gray-300 dark:caret-white dark:placeholder:text-gray-600"
+                      class="bearing-feedback-composer-field focus:border-brand dark:focus:border-brand w-full resize-none rounded-none border-0 border-b border-dashed border-gray-200 bg-transparent px-0 py-1.5 text-sm leading-6 text-gray-700 caret-gray-950 placeholder:text-gray-300 focus:outline-none focus:ring-0 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:caret-white dark:placeholder:text-gray-600"
                     />
                   </label>
 
@@ -1192,7 +1192,7 @@ function shortDate(value) {
                   v-model="search"
                   type="search"
                   placeholder="Find feedback…"
-                  class="focus:border-brand min-h-11 w-full border-0 border-b border-dashed border-gray-200 bg-transparent py-2.5 pl-7 pr-1 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0 dark:border-gray-700 dark:text-white dark:placeholder:text-gray-500"
+                  class="focus:border-brand min-h-11 dark:focus:border-brand w-full rounded-none border-0 border-b border-dashed border-gray-200 bg-transparent py-2.5 pl-7 pr-1 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0 disabled:opacity-50 dark:border-gray-700 dark:text-white dark:placeholder:text-gray-500"
                 />
               </label>
               <button

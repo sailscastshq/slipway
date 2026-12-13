@@ -9,7 +9,7 @@ import { router } from '@inertiajs/vue3'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import RichText from '@/components/ui/rich-text/RichText.vue'
 import BridgeRelationshipCombobox from '@/components/bridge/BridgeRelationshipCombobox.vue'
-import Select from '@/components/ui/select/Select.vue'
+import BareSelect from '@/components/BareSelect.vue'
 import Switch from '@/components/ui/switch/Switch.vue'
 import FileUpload from '@/components/ui/file-upload/FileUpload.vue'
 import {
@@ -283,9 +283,9 @@ const currencySymbol = computed(() => {
   }
 })
 const inputClass =
-  'focus:border-brand h-11 w-full border-b border-dashed border-gray-200 bg-transparent px-1 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:text-gray-400 dark:border-gray-700 dark:text-white dark:placeholder-gray-500'
+  'focus:border-brand h-11 w-full rounded-none border-0 border-b border-dashed border-gray-200 bg-transparent px-1 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:text-gray-400 dark:border-gray-700 dark:text-white dark:placeholder-gray-500 dark:focus:border-brand'
 const textareaClass =
-  'focus:border-brand min-h-28 w-full resize-none border-b border-dashed border-gray-200 bg-transparent px-1 py-2 text-sm leading-6 text-gray-900 placeholder-gray-400 focus:outline-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:text-gray-400 dark:border-gray-700 dark:text-white dark:placeholder-gray-500'
+  'focus:border-brand min-h-28 w-full resize-none rounded-none border-0 border-b border-dashed border-gray-200 bg-transparent px-1 py-2 text-sm leading-6 text-gray-900 placeholder-gray-400 focus:outline-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:text-gray-400 dark:border-gray-700 dark:text-white dark:placeholder-gray-500 dark:focus:border-brand'
 
 function update(value) {
   emit('update:modelValue', value)
@@ -892,7 +892,7 @@ function defaultPlaceholder(fieldType) {
         @blur="handleBlur"
       />
 
-      <Select
+      <BareSelect
         v-else-if="type === 'select'"
         :id="fieldId"
         :model-value="modelValue"
@@ -974,7 +974,7 @@ function defaultPlaceholder(fieldType) {
         @blur="handleBlur"
       />
 
-      <textarea
+      <Textarea
         v-else-if="type === 'json'"
         :id="fieldId"
         :value="modelValue"
@@ -988,7 +988,7 @@ function defaultPlaceholder(fieldType) {
         style="field-sizing: content"
         @input="update($event.target.value)"
         @blur="handleBlur"
-      ></textarea>
+      />
 
       <FileUpload
         v-else-if="['file', 'image', 'upload'].includes(type)"
