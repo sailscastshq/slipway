@@ -7,6 +7,7 @@ module.exports = {
   inputs: {
     serviceId: { type: 'string', required: true },
     operation: { type: 'string', isIn: ['verify', 'dump'], required: true },
+    clientVersion: { type: 'string', isIn: ['17', '18'] },
     output: { type: 'ref' },
     maxBytes: { type: 'number', min: 1, defaultsTo: 65536 },
     timeoutMs: { type: 'number', min: 1, defaultsTo: 30000 },
@@ -15,6 +16,7 @@ module.exports = {
   fn: async function ({
     serviceId,
     operation,
+    clientVersion: requestedClientVersion,
     output,
     maxBytes,
     timeoutMs,
@@ -34,18 +36,23 @@ module.exports = {
     try {
       signal?.throwIfAborted()
       await sails.helpers.service.cleanupExternalClient(serviceId)
+      const clientVersion =
+        requestedClientVersion || contract.clientVersionFor(service)
       let reference = service.imageReference
-      if (!reference) {
+      if (
+        !reference ||
+        service.imageMetadata?.clientVersion !== clientVersion
+      ) {
         const resolved = await sails.helpers.docker.resolveServiceImage.with({
           type: 'postgresql',
-          version: '17',
+          version: clientVersion,
           signal,
           timeoutMs: Math.min(timeoutMs, 30000)
         })
         reference = resolved.imageReference
         await Service.updateOne({ id: service.id }).set({
           imageReference: reference,
-          imageMetadata: { clientVersion: '17', resolvedAt: Date.now() }
+          imageMetadata: { clientVersion, resolvedAt: Date.now() }
         })
       }
       if (!/^(?:postgres@sha256:|sha256:)[a-f0-9]{64}$/.test(reference))
@@ -118,7 +125,7 @@ module.exports = {
           `SELECT json_build_object('version',current_setting('server_version_num')::integer,'canDump',NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname <> 'information_schema' AND ((c.relkind IN ('r','p','m') AND NOT has_table_privilege(c.oid,'SELECT')) OR (c.relkind='S' AND NOT has_sequence_privilege(c.oid,'SELECT')))));`
         )
       launched = true
-      return await sails.helpers.streams.runProcess.with({
+      const result = await sails.helpers.streams.runProcess.with({
         command: docker,
         args,
         output,
@@ -131,6 +138,7 @@ module.exports = {
         signal,
         killGraceMs: 2000
       })
+      return { ...result, clientVersion }
     } catch (error) {
       throw contract.normalize(error)
     } finally {

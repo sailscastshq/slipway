@@ -233,9 +233,15 @@ jobs:
       - run: node_modules/.bin/sounding test --file tests/contracts/lookout-decoys.test.js --test-concurrency=1 --test-timeout=600000
 
   external-postgresql-contract:
-    name: External PostgreSQL contract
+    name: ${{ matrix.postgres == 17 && 'External PostgreSQL contract' || 'External PostgreSQL 18 contract' }}
     timeout-minutes: 10
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: [17, 18]
+    env:
+      SLIPWAY_EXTERNAL_PG_IMAGE: postgres:${{ matrix.postgres }}-alpine
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -243,7 +249,7 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci --no-audit
-      - run: docker pull postgres:17-alpine
+      - run: docker pull "$SLIPWAY_EXTERNAL_PG_IMAGE"
       - run: node_modules/.bin/sounding test --file tests/contracts/external-postgresql.test.js
 
   storage-contract:

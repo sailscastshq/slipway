@@ -19,6 +19,11 @@ test(
   },
   async ({ sails, world }) => {
     const image = process.env.SLIPWAY_EXTERNAL_PG_IMAGE || 'postgres:17-alpine'
+    const major = /^postgres:(17|18)(?:[-.]|$)/.exec(image)?.[1]
+    assert.ok(
+      major,
+      'Run the contract with a PostgreSQL 17 or 18 fixture image'
+    )
     const docker = sails.config.docker?.binaryPath || 'docker'
     const name = `slipway-external-test-${randomUUID()}`
     const root = await fs.mkdtemp(
@@ -43,7 +48,9 @@ test(
         '--memory',
         '256m',
         '--tmpfs',
-        '/var/lib/postgresql/data:rw,size=128m',
+        major === '18'
+          ? '/var/lib/postgresql:rw,size=128m'
+          : '/var/lib/postgresql/data:rw,size=128m',
         '-e',
         'POSTGRES_PASSWORD=fixture-password',
         image
@@ -107,11 +114,14 @@ test(
         managementMode: 'external',
         status: 'unverified',
         externalConnection: config,
-        imageReference
+        imageReference,
+        imageMetadata: { clientVersion: major }
       })
       const verify = () =>
         sails.helpers.service.verifyExternal(String(service.id))
-      assert.equal((await verify()).status, 'reachable')
+      const verified = await verify()
+      assert.equal(verified.status, 'reachable')
+      assert.equal(Math.floor(verified.serverVersion / 10000), Number(major))
       await verifyBackupLifecycle(sails, world, service, root)
       const destination = path.join(root, 'dump.dmp')
       await sails.helpers.service.runExternalClient.with({
@@ -331,18 +341,33 @@ test(
         externalConnection: {
           ...config,
           sslMode: 'verify-full',
+          channelBinding: 'require',
           caCertificate
         }
       })
       assert.equal(
         (await verify()).status,
         'reachable',
-        'custom CA and hostname verification succeed'
+        'custom CA, hostname verification and required channel binding succeed'
+      )
+      // The connection policy must also reach pg_dump, not just psql.
+      const tlsDump = path.join(root, 'tls-required.dmp')
+      await sails.helpers.service.runExternalClient.with({
+        serviceId: String(service.id),
+        operation: 'dump',
+        output: createWriteStream(tlsDump, { mode: 0o600 }),
+        maxBytes: 1024 * 1024,
+        timeoutMs: 30000
+      })
+      assert.equal(
+        (await fs.readFile(tlsDump)).subarray(0, 5).toString(),
+        'PGDMP'
       )
       await sails.models.service.updateOne({ id: service.id }).set({
         externalConnection: {
           ...config,
           sslMode: 'verify-full',
+          channelBinding: 'require',
           caCertificate: ''
         }
       })

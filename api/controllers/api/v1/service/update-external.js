@@ -30,7 +30,10 @@ module.exports = {
         ...configuration,
         dsn:
           configuration.dsn ||
-          connection.connectionUrl(service.externalConnection).split('?')[0],
+          connection.connectionUrl({
+            ...service.externalConnection,
+            sslMode: configuration.sslMode || 'verify-full'
+          }),
         caCertificate:
           configuration.sslMode && configuration.sslMode !== 'verify-full'
             ? ''

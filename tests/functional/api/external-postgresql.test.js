@@ -15,7 +15,8 @@ test(
     const root = '/api/v1/projects/external-pg/environments/production/services'
     const secret = 'external-private-password'
     const configuration = {
-      dsn: `postgresql://backup:${secret}@database.example.com/application`
+      dsn: `postgresql://backup:${secret}@database.example.com/application?sslmode=require&channel_binding=require`,
+      sslMode: 'verify-full'
     }
     const response = await browser.request
       .withHeaders({ 'X-Inertia': '' })
@@ -32,10 +33,15 @@ test(
     expect(service.managementMode).toBe('external')
     expect(service.containerName).toBe(null)
     expect(service.externalConnection.password).toBe(secret)
+    expect(service.externalConnection.sslMode).toBe('verify-full')
+    expect(service.externalConnection.channelBinding).toBe('require')
     const environment = await sails.models.environment
       .findOne({ id: service.environment })
       .decrypt()
     expect(environment.envVars.DATABASE_URL).toContain(secret)
+    expect(environment.envVars.DATABASE_URL).toContain(
+      '?sslmode=verify-full&channel_binding=require'
+    )
     expect(environment.envVarMetadata.DATABASE_URL.kind).toBe('secret')
     for (const url of [
       `/api/v1/services/${id}`,
@@ -87,7 +93,7 @@ test(
         .withHeaders({ 'X-Inertia': '' })
         .patch(`/api/v1/services/${id}/external`, {
           configuration: {
-            dsn: `postgresql://backup:rotated-password@new.example.com/application`
+            dsn: `postgresql://backup:rotated-password@new.example.com/application?sslmode=require&channel_binding=require`
           }
         })
     ).toHaveStatus(200)
@@ -104,10 +110,30 @@ test(
     ).toHaveStatus(200)
     const retained = await sails.models.service.findOne({ id }).decrypt()
     expect(retained.externalConnection.password).toBe('rotated-password')
+    expect(retained.externalConnection.channelBinding).toBe('require')
     const updated = await sails.models.environment
       .findOne({ id: environment.id })
       .decrypt()
     expect(updated.envVars.DATABASE_URL).toContain('rotated-password')
+    expect(updated.envVars.DATABASE_URL).toContain(
+      '?sslmode=verify-full&channel_binding=require'
+    )
+    // A blank URL must never silently strip required channel binding when
+    // changing TLS settings.
+    expect(
+      await browser.request
+        .withHeaders({ 'X-Inertia': '' })
+        .patch(`/api/v1/services/${id}/external`, {
+          configuration: { dsn: '', sslMode: 'disable', allowInsecure: true }
+        })
+    ).toHaveStatus(400)
+    expect(
+      await browser.request
+        .withHeaders({ 'X-Inertia': '' })
+        .patch(`/api/v1/services/${id}/external`, {
+          configuration: { dsn: '', sslMode: 'verify-full' }
+        })
+    ).toHaveStatus(200)
     expect(updated.envVars.EXTRA).toBe('kept')
     const logs = await sails.models.auditlog.find({ resourceId: String(id) })
     expect(JSON.stringify(logs).includes('rotated-password')).toBe(false)
