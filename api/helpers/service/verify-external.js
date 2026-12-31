@@ -9,20 +9,30 @@ module.exports = {
       throw contract.normalize({ code: 'EXTERNAL_CONFIGURATION' })
     let verification
     try {
-      const result = await sails.helpers.service.runExternalClient.with({
-        serviceId,
-        operation: 'verify',
-        timeoutMs: 30000
-      })
-      const observed = JSON.parse(result.stdout.trim())
-      if (
-        !Number.isInteger(observed.version) ||
-        observed.version < 140000 ||
-        observed.version >= 180000
-      )
-        throw { code: 'EXTERNAL_VERSION', message: 'server version mismatch' }
-      if (observed.canDump !== true)
-        throw { code: 'EXTERNAL_PERMISSION', message: 'permission denied' }
+      const verifyWith = (clientVersion) =>
+        sails.helpers.service.runExternalClient.with({
+          serviceId,
+          operation: 'verify',
+          clientVersion,
+          timeoutMs: 30000
+        })
+      let result = await verifyWith()
+      let observed = JSON.parse(result.stdout.trim())
+      const check = (observation) => {
+        if (!contract.supportsServerVersion(observation.version))
+          throw { code: 'EXTERNAL_VERSION', message: 'server version mismatch' }
+        if (observation.canDump !== true)
+          throw { code: 'EXTERNAL_PERMISSION', message: 'permission denied' }
+      }
+      check(observed)
+      // A provider may have upgraded an existing PostgreSQL 17 database in
+      // place. Verify again using the 18 client before advertising support:
+      // a PostgreSQL 17 pg_dump cannot dump a PostgreSQL 18 server.
+      if (observed.version >= 180000 && result.clientVersion !== '18') {
+        result = await verifyWith('18')
+        observed = JSON.parse(result.stdout.trim())
+        check(observed)
+      }
       verification = {
         connectionFingerprint: require('node:crypto')
           .createHmac('sha256', sails.config.models.dataEncryptionKeys.default)

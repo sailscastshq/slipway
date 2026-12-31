@@ -26,16 +26,29 @@ function parse(input) {
     invalid(
       'Acknowledge the TLS risk before using an unverified or unencrypted connection.'
     )
-  for (const key of url.searchParams.keys())
-    if (key !== 'sslmode')
-      invalid(
-        'Set TLS options in the form; other URL parameters are not supported.'
-      )
+  for (const key of url.searchParams.keys()) {
+    if (!['sslmode', 'channel_binding'].includes(key))
+      invalid('Only sslmode and channel_binding URL parameters are supported.')
+    if (url.searchParams.getAll(key).length !== 1)
+      invalid('Connection URL parameters cannot be repeated.')
+  }
+  const urlSslMode = url.searchParams.get('sslmode')
+  // Provider URLs (including Neon) commonly use sslmode=require. Accept
+  // strengthening that policy to verify-full; never silently weaken it.
   if (
-    url.searchParams.has('sslmode') &&
-    url.searchParams.get('sslmode') !== sslMode
+    urlSslMode !== null &&
+    urlSslMode !== sslMode &&
+    !(urlSslMode === 'require' && sslMode === 'verify-full')
   )
     invalid('The URL TLS mode must match the selected TLS mode.')
+  const channelBinding = url.searchParams.get('channel_binding')
+  if (
+    channelBinding !== null &&
+    !['require', 'prefer', 'disable'].includes(channelBinding)
+  )
+    invalid('Choose a valid channel_binding value.')
+  if (channelBinding === 'require' && sslMode === 'disable')
+    invalid('Required channel binding needs an encrypted connection.')
   const config = {
     host: url.hostname.replace(/^\[|\]$/g, ''),
     port: Number(url.port || 5432),
@@ -43,6 +56,7 @@ function parse(input) {
     username: decodeURIComponent(url.username),
     password: decodeURIComponent(url.password),
     sslMode,
+    ...(channelBinding !== null ? { channelBinding } : {}),
     caCertificate: String(input.caCertificate || '').trim()
   }
   for (const name of ['host', 'database', 'username', 'password'])
@@ -74,7 +88,21 @@ function connectionUrl(config) {
     config.username
   )}:${encodeURIComponent(config.password)}@${host}:${
     config.port
-  }/${encodeURIComponent(config.database)}?sslmode=${config.sslMode}`
+  }/${encodeURIComponent(config.database)}?sslmode=${config.sslMode}${
+    config.channelBinding
+      ? `&channel_binding=${encodeURIComponent(config.channelBinding)}`
+      : ''
+  }`
+}
+function supportsServerVersion(version) {
+  return Number.isInteger(version) && version >= 140000 && version < 190000
+}
+function clientVersionFor(service) {
+  const version = service.externalVerification?.serverVersion
+  if (supportsServerVersion(version)) return version >= 180000 ? '18' : '17'
+  // Reuse a known previous 17 client for an existing connection; a fresh
+  // connection starts with 18 so it can verify the latest provider default.
+  return service.imageMetadata?.clientVersion === '17' ? '17' : '18'
 }
 function serviceFile(config) {
   return (
@@ -85,6 +113,9 @@ function serviceFile(config) {
       dbname: config.database,
       user: config.username,
       sslmode: config.sslMode,
+      ...(config.channelBinding
+        ? { channel_binding: config.channelBinding }
+        : {}),
       connect_timeout: 10,
       ...(config.sslMode === 'verify-full'
         ? {
@@ -127,7 +158,9 @@ function normalize(error) {
         text
       )
         ? 'EXTERNAL_DNS'
-        : /certificate|SSL|TLS|root certificate/i.test(text)
+        : /certificate|SSL|TLS|root certificate|channel binding|channel_binding/i.test(
+            text
+          )
         ? 'EXTERNAL_TLS'
         : /password authentication|authentication failed|no password supplied|pg_hba/i.test(
             text
@@ -149,13 +182,13 @@ function normalize(error) {
     EXTERNAL_TCP:
       'Slipway could not reach the database. Check the address, port and firewall allowlist.',
     EXTERNAL_TLS:
-      'TLS verification failed. Check the database certificate, hostname and CA.',
+      'TLS verification failed. Check the database certificate, hostname, CA and channel binding policy.',
     EXTERNAL_AUTHENTICATION:
       'The database rejected authentication. Check credentials and server access rules.',
     EXTERNAL_PERMISSION:
       'The database role cannot read everything required for a logical backup. Check table, sequence and row-security permissions.',
     EXTERNAL_VERSION:
-      'This integration supports PostgreSQL servers 14 through 17.',
+      'This integration supports PostgreSQL servers 14 through 18.',
     EXTERNAL_CLEANUP:
       'External client cleanup could not be confirmed. Check Docker and retry verification.',
     EXTERNAL_CLIENT:
@@ -200,6 +233,8 @@ module.exports = {
   parse,
   connectionUrl,
   serviceFile,
+  supportsServerVersion,
+  clientVersionFor,
   passwordFile,
   normalize,
   redactEnv,

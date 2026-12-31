@@ -28,7 +28,7 @@ test(
     await fields
       .locator('#external-postgres-dsn')
       .fill(
-        'postgresql://backup:private-fixture-secret@database.example.com/customers'
+        'postgresql://backup:private-fixture-secret@database.example.com/customers?sslmode=require&channel_binding=require'
       )
     await expect(
       page.raw.getByRole('combobox', { name: 'Service version' })
@@ -73,6 +73,11 @@ test(
     const service = await sails.models.service.findOne({
       name: 'customer-database'
     })
+    const saved = await sails.models.service
+      .findOne({ id: service.id })
+      .decrypt()
+    expect(saved.externalConnection.sslMode).toBe('verify-full')
+    expect(saved.externalConnection.channelBinding).toBe('require')
     await page.raw.route(
       `**/api/v1/services/${service.id}/verify-external`,
       async (route) => {

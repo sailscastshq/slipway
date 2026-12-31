@@ -24,6 +24,11 @@ const field =
         placeholder="postgresql://user:password@host/database"
         :class="field"
       />
+      <p class="mt-1 text-xs text-gray-500">
+        Use a direct database URL. A URL with sslmode=require is strengthened to
+        verified TLS when certificate and hostname verification is selected. The
+        channel_binding option is retained.
+      </p>
     </div>
     <div>
       <label
