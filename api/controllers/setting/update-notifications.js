@@ -281,7 +281,10 @@ module.exports = {
       )
     }
 
-    sails.inertia.flash('success', 'Notification settings updated')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Notification settings updated'
+    })
     return '/settings/notifications'
   }
 }

@@ -859,7 +859,7 @@ test(
       expect(vote).toHaveStatus(303)
       expect(vote).toHaveHeader('location', hostPath)
       const refreshed = await inertiaVoter.get(hostPath)
-      expect(refreshed.data.props.flash.vote).toEqual({
+      expect(refreshed.data.flash.vote).toEqual({
         publicId: feedback.publicId,
         voted: expectedVoted,
         voteCount: expectedVoted ? 1 : 0

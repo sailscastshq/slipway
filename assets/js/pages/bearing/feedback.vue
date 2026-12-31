@@ -480,7 +480,7 @@ async function toggleVote(item) {
       'post',
       `${props.app.feedbackPath}/${encodeURIComponent(item.publicId)}/vote`
     )
-    const result = page.props.flash?.vote
+    const result = page.flash?.vote
     if (result?.publicId !== item.publicId)
       throw new Error('Vote could not be confirmed')
     replaceFeedback(item.publicId, {

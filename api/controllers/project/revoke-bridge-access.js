@@ -53,7 +53,10 @@ module.exports = {
       details: { email: access.email, role: access.role }
     })
 
-    sails.inertia.flash('success', `Revoked ${access.email}'s Bridge access.`)
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: `Revoked ${access.email}'s Bridge access.`
+    })
     return accessPath(slug, envSlug, appSlug)
   }
 }

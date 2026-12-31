@@ -18,7 +18,10 @@ module.exports = {
     })
 
     sails.inertia.refreshOnce('loggedInUser')
-    sails.inertia.flash('success', 'Team logo removed.')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Team logo removed.'
+    })
     return '/settings/team-profile'
   }
 }

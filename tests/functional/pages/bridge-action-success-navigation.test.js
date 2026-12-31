@@ -69,7 +69,10 @@ test(
             'location',
             kind === 'removed' ? base : `${base}/1`
           )
-          expect(response.session._inertiaFlash.success).toBe('Completed.')
+          expect(response.session._inertiaFlash.toast).toEqual({
+            type: 'success',
+            message: 'Completed.'
+          })
         }
       }
       expect(state.calls.length).toBe(6)

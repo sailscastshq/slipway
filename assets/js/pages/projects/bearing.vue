@@ -379,7 +379,7 @@ function saveUpdate(publish) {
       savedSnapshot.value = submitted
       editingDraft.value = publish
         ? null
-        : submittedId || page.props.flash?.bearingSavedUpdateId || null
+        : submittedId || page.flash?.bearingSavedUpdateId || null
       if (publish)
         savedSnapshot.value = JSON.stringify({
           title: '',

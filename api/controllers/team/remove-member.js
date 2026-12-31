@@ -25,16 +25,19 @@ module.exports = {
 
     // Only owners and admins can remove members
     if (!['owner', 'admin'].includes(currentUser.teamRole)) {
-      sails.inertia.flash(
-        'error',
-        "You don't have permission to remove members."
-      )
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: "You don't have permission to remove members."
+      })
       return '/settings/team'
     }
 
     // Can't remove yourself
     if (Number(userId) === Number(currentUser.id)) {
-      sails.inertia.flash('error', 'You cannot remove yourself from the team.')
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: 'You cannot remove yourself from the team.'
+      })
       return '/settings/team'
     }
 
@@ -52,16 +55,19 @@ module.exports = {
 
     // Can't remove the owner
     if (targetUser.teamRole === 'owner') {
-      sails.inertia.flash('error', 'Cannot remove the team owner.')
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: 'Cannot remove the team owner.'
+      })
       return '/settings/team'
     }
 
     // Admins can't remove other admins
     if (currentUser.teamRole === 'admin' && targetUser.teamRole === 'admin') {
-      sails.inertia.flash(
-        'error',
-        'Admins cannot remove other admins. Ask the team owner.'
-      )
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: 'Admins cannot remove other admins. Ask the team owner.'
+      })
       return '/settings/team'
     }
 
@@ -76,10 +82,10 @@ module.exports = {
     })
     sails.sse?.revoke?.({ userId })
 
-    sails.inertia.flash(
-      'success',
-      `Removed ${targetUser.fullName} from the team.`
-    )
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: `Removed ${targetUser.fullName} from the team.`
+    })
     return '/settings/team'
   }
 }

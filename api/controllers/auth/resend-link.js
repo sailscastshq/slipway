@@ -32,10 +32,10 @@ module.exports = {
     if (resendAvailableAt > now) {
       const remainingSeconds = Math.ceil((resendAvailableAt - now) / 1000)
 
-      sails.inertia.flash(
-        'error',
-        `Please wait ${remainingSeconds}s before requesting another link.`
-      )
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: `Please wait ${remainingSeconds}s before requesting another link.`
+      })
 
       return '/check-email'
     }
@@ -63,7 +63,10 @@ module.exports = {
       })
 
       setResendCooldown()
-      sails.inertia.flash('success', 'We sent you a new link.')
+      sails.inertia.flash('toast', {
+        type: 'success',
+        message: 'We sent you a new link.'
+      })
 
       return '/check-email'
     }
@@ -89,7 +92,10 @@ module.exports = {
       })
 
       setResendCooldown()
-      sails.inertia.flash('success', 'We sent you a new link.')
+      sails.inertia.flash('toast', {
+        type: 'success',
+        message: 'We sent you a new link.'
+      })
 
       return '/check-email'
     }
@@ -115,7 +121,10 @@ module.exports = {
     })
 
     setResendCooldown()
-    sails.inertia.flash('success', 'We sent you a new link.')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'We sent you a new link.'
+    })
 
     return '/check-email'
   }

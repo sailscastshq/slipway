@@ -134,7 +134,10 @@ module.exports = {
 
       // If only updating schedule (no storage config), return early
       if (!provider) {
-        sails.inertia.flash('success', 'Backup schedule updated')
+        sails.inertia.flash('toast', {
+          type: 'success',
+          message: 'Backup schedule updated'
+        })
         return '/settings/uploads'
       }
     }
@@ -248,7 +251,10 @@ module.exports = {
       ipAddress: this.req.ip
     })
 
-    sails.inertia.flash('success', 'Storage configuration saved')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Storage configuration saved'
+    })
     return '/settings/uploads'
   }
 }

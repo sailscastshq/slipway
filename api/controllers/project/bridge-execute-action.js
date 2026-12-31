@@ -302,10 +302,11 @@ module.exports = {
         id: randomUUID()
       })
     } else {
-      sails.inertia.flash(
-        'success',
-        outcome.message || action.success || `${action.label} completed.`
-      )
+      sails.inertia.flash('toast', {
+        type: 'success',
+        message:
+          outcome.message || action.success || `${action.label} completed.`
+      })
     }
     return actionRedirect({
       bridgeBasePath,

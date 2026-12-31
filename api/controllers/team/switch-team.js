@@ -52,7 +52,10 @@ module.exports = {
     sails.sse?.revoke?.({ sessionId: this.req.sessionID })
 
     sails.inertia.refreshOnce('loggedInUser')
-    sails.inertia.flash('success', `Switched to ${team.name}.`)
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: `Switched to ${team.name}.`
+    })
     return '/'
   }
 }

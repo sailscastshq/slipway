@@ -68,10 +68,11 @@ module.exports = {
       } catch (error) {
         // An external image must not prevent a draft from being discarded.
         if ([...candidateUrls].some((url) => url.includes(`/${directory}/`))) {
-          sails.inertia.flash(
-            'error',
-            'The draft could not be deleted because file storage is unavailable. Restore storage settings and try again.'
-          )
+          sails.inertia.flash('toast', {
+            type: 'error',
+            message:
+              'The draft could not be deleted because file storage is unavailable. Restore storage settings and try again.'
+          })
           return path
         }
       }
@@ -109,10 +110,11 @@ module.exports = {
                 'Bearing draft image deletion failed:',
                 error.message
               )
-              sails.inertia.flash(
-                'error',
-                'The draft could not be deleted because its images could not be removed. Please try again.'
-              )
+              sails.inertia.flash('toast', {
+                type: 'error',
+                message:
+                  'The draft could not be deleted because its images could not be removed. Please try again.'
+              })
               return path
             }
           }
@@ -140,7 +142,7 @@ module.exports = {
       ipAddress: this.req.ip,
       details: { appId: String(resolved.app.id) }
     })
-    sails.inertia.flash('success', 'Draft deleted.')
+    sails.inertia.flash('toast', { type: 'success', message: 'Draft deleted.' })
     return path
   }
 }

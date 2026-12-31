@@ -54,7 +54,10 @@ module.exports = {
       'provider'
     )
     if (!repo) {
-      sails.inertia.flash('error', 'No repository connected to this app')
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: 'No repository connected to this app'
+      })
       return redirectUrl
     }
 
@@ -115,7 +118,10 @@ module.exports = {
     await GitRepository.destroyOne({ id: repo.id })
 
     sails.log.info(`[git] Disconnected ${repo.fullName} from app ${appSlug}`)
-    sails.inertia.flash('success', 'Repository disconnected')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Repository disconnected'
+    })
     return redirectUrl
   }
 }

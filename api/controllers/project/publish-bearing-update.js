@@ -77,7 +77,10 @@ module.exports = {
       update: serializeUpdate({ ...update, author, linkedFeedback })
     })
 
-    sails.inertia.flash('success', 'Update published.')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Update published.'
+    })
     return `${bearingPath(inputs)}?view=updates`
   }
 }

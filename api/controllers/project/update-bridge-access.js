@@ -50,7 +50,10 @@ module.exports = {
       details: { email: access.email, from: access.role, to: role }
     })
 
-    sails.inertia.flash('success', `Updated ${access.email}'s Bridge role.`)
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: `Updated ${access.email}'s Bridge role.`
+    })
     return accessPath(slug, envSlug, appSlug)
   }
 }

@@ -148,7 +148,10 @@ module.exports = {
       })
     })
 
-    sails.inertia.flash('success', 'Screenshots added to your feedback.')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Screenshots added to your feedback.'
+    })
     return `${resolved.publicBasePath}/feedback/${encodeURIComponent(publicId)}`
   }
 }

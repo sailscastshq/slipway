@@ -37,7 +37,10 @@ module.exports = {
 
     // Only owners can change roles
     if (currentUser.teamRole !== 'owner') {
-      sails.inertia.flash('error', 'Only team owners can change roles.')
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: 'Only team owners can change roles.'
+      })
       return '/settings/team'
     }
 
@@ -48,7 +51,10 @@ module.exports = {
 
     // Can't change own role
     if (Number(userId) === Number(currentUser.id)) {
-      sails.inertia.flash('error', 'You cannot change your own role.')
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: 'You cannot change your own role.'
+      })
       return '/settings/team'
     }
 
@@ -66,7 +72,10 @@ module.exports = {
 
     // Can't change owner role
     if (targetUser.teamRole === 'owner') {
-      sails.inertia.flash('error', "Cannot change the team owner's role.")
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: "Cannot change the team owner's role."
+      })
       return '/settings/team'
     }
 
@@ -77,10 +86,10 @@ module.exports = {
     await TeamMembership.updateOne({ id: membership.id }).set({ role })
     sails.sse?.revoke?.({ userId })
 
-    sails.inertia.flash(
-      'success',
-      `Updated ${targetUser.fullName}'s role to ${role}.`
-    )
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: `Updated ${targetUser.fullName}'s role to ${role}.`
+    })
     return '/settings/team'
   }
 }

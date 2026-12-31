@@ -39,7 +39,7 @@ module.exports = {
       throw new Error(message)
     }
     const succeed = (message) => {
-      sails.inertia.flash('success', message)
+      sails.inertia.flash('toast', { type: 'success', message: message })
       return '/settings/notifications'
     }
 

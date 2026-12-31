@@ -86,10 +86,10 @@ module.exports = {
         role,
         status: 'invited'
       })
-      sails.inertia.flash(
-        'success',
-        `Invited ${email}. They can accept from their team switcher.`
-      )
+      sails.inertia.flash('toast', {
+        type: 'success',
+        message: `Invited ${email}. They can accept from their team switcher.`
+      })
       return '/settings/team'
     }
 
@@ -129,10 +129,10 @@ module.exports = {
       }
     })
 
-    sails.inertia.flash(
-      'success',
-      `Invited ${email}. They'll receive an email to set up their account.`
-    )
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: `Invited ${email}. They'll receive an email to set up their account.`
+    })
     return '/settings/team'
   }
 }

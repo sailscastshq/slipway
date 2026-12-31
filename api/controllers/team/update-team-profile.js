@@ -53,7 +53,10 @@ module.exports = {
     // Flush the cached loggedInUser so sidebar updates
     sails.inertia.flushShared('loggedInUser')
 
-    sails.inertia.flash('success', 'Team profile updated')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Team profile updated'
+    })
     return '/settings/team-profile'
   }
 }

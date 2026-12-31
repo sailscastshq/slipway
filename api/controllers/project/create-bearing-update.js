@@ -124,10 +124,10 @@ module.exports = {
     })
 
     sails.inertia.flash('bearingSavedUpdateId', update.publicId)
-    sails.inertia.flash(
-      'success',
-      inputs.publish ? 'Update published.' : 'Update saved as a draft.'
-    )
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: inputs.publish ? 'Update published.' : 'Update saved as a draft.'
+    })
     return `${bearingPath(inputs)}?view=updates`
   }
 }

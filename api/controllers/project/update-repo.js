@@ -56,7 +56,10 @@ module.exports = {
 
     const repo = await GitRepository.findOne({ app: app.id }).decrypt()
     if (!repo) {
-      sails.inertia.flash('error', 'No repository connected to this app')
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: 'No repository connected to this app'
+      })
       return redirectUrl
     }
 
@@ -68,10 +71,11 @@ module.exports = {
         isActive: true
       }).decrypt()
       if (!provider?.clientSecret) {
-        sails.inertia.flash(
-          'error',
-          'Connect GitHub in Settings → Git before enabling auto-deploy.'
-        )
+        sails.inertia.flash('toast', {
+          type: 'error',
+          message:
+            'Connect GitHub in Settings → Git before enabling auto-deploy.'
+        })
         return redirectUrl
       }
       const webhook = await sails.helpers.git.checkGithubWebhook.with({
@@ -80,19 +84,22 @@ module.exports = {
         repair: true
       })
       if (webhook.status !== 'ready') {
-        sails.inertia.flash('error', webhook.message)
+        sails.inertia.flash('toast', {
+          type: 'error',
+          message: webhook.message
+        })
         return redirectUrl
       }
     }
 
     await GitRepository.updateOne({ id: repo.id }).set({ autoDeploy })
 
-    sails.inertia.flash(
-      'success',
-      autoDeploy
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: autoDeploy
         ? 'Auto-deploy enabled for future pushes. Manually deploy any push missed while the webhook was inactive.'
         : 'Auto-deploy disabled'
-    )
+    })
     return redirectUrl
   }
 }

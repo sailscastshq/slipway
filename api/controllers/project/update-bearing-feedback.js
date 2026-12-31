@@ -52,7 +52,10 @@ module.exports = {
       details: { status, appId: String(resolved.app.id) }
     })
 
-    sails.inertia.flash('success', 'Feedback status updated.')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Feedback status updated.'
+    })
     return `${bearingPath(slug, envSlug, appSlug)}?view=feedback`
   }
 }

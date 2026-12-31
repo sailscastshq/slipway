@@ -38,7 +38,11 @@ test(
         status: 200,
         contentType: 'application/json',
         headers: { 'X-Inertia': 'true' },
-        body: JSON.stringify({ ...inertiaPage, url: '/profile' })
+        body: JSON.stringify({
+          ...inertiaPage,
+          url: '/profile',
+          flash: { toast: { type: 'success', message: 'Profile updated.' } }
+        })
       })
     })
 
@@ -59,6 +63,7 @@ test(
     await expect(viewport).toHaveAttribute('data-position', 'bottom-right')
     await expect(viewport).toHaveAttribute('data-from', 'right')
     await expect(viewport).toHaveAttribute('data-to', 'right')
+    await expect(notification).toHaveCount(1)
     await expect(notification).toBeVisible()
 
     await notification.hover()
@@ -67,6 +72,13 @@ test(
 
     await page.raw.mouse.move(1, 1)
     await expect(notification).toBeHidden({ timeout: 5000 })
+    await name.fill('Another successful profile change')
+    await page.raw
+      .getByRole('button', { name: 'Save changes', exact: true })
+      .first()
+      .click()
+    await expect(notification).toHaveCount(1)
+    await expect(notification).toBeVisible()
 
     expect(page).toHaveNoSmoke()
   }
