@@ -79,7 +79,7 @@ function updateProfile() {
       form.currentPassword = ''
       form.password = ''
       form.confirmPassword = ''
-      toast({ message: 'Profile updated', type: 'success' })
+      // The action's native flash event owns this notification.
     }
   })
 }

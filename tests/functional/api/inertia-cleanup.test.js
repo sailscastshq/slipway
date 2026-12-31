@@ -56,7 +56,7 @@ test(
         )
         if (client === page) {
           const refreshed = await page.get(appPath)
-          assert.deepEqual(refreshed.data.props.flash.domainRoute, {
+          assert.deepEqual(refreshed.data.flash.domainRoute, {
             environmentId: String(environments.production.id),
             domain: `${suffix}.example.test`,
             verified: true

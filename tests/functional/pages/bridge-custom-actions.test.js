@@ -131,7 +131,7 @@ test(
       expect(response.session._inertiaFlash.bridgeActionResult.type).toBe(
         'warning'
       )
-      expect(response.session._inertiaFlash.success).toBe(undefined)
+      expect(response.session._inertiaFlash.toast).toBe(undefined)
       expect(actionExecutionCount).toBe(1)
       expect(helperInputs.recordId).toBe(courseId)
       expect(helperInputs.values).toEqual({

@@ -67,10 +67,10 @@ module.exports = {
     }).decrypt()
 
     if (!provider) {
-      sails.inertia.flash(
-        'error',
-        'GitHub is not connected. Configure it in Settings > Git.'
-      )
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: 'GitHub is not connected. Configure it in Settings > Git.'
+      })
       return redirectUrl
     }
 
@@ -80,7 +80,10 @@ module.exports = {
       provider: provider.id
     })
     if (existing) {
-      sails.inertia.flash('error', 'This repository is already connected')
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: 'This repository is already connected'
+      })
       return redirectUrl
     }
 
@@ -92,15 +95,18 @@ module.exports = {
         repoId
       )
     } catch {
-      sails.inertia.flash(
-        'error',
-        'Could not load this repository from GitHub. Please retry.'
-      )
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: 'Could not load this repository from GitHub. Please retry.'
+      })
       return redirectUrl
     }
 
     if (!repoInfo) {
-      sails.inertia.flash('error', 'Repository not found on GitHub')
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: 'Repository not found on GitHub'
+      })
       return redirectUrl
     }
 
@@ -172,7 +178,10 @@ module.exports = {
     sails.log.info(
       `[git] Connected ${repoInfo.fullName} to app ${app.slug} (${project.slug}/${envSlug})`
     )
-    sails.inertia.flash('success', 'Repository connected')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Repository connected'
+    })
     return redirectUrl
   }
 }

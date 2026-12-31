@@ -95,12 +95,12 @@ module.exports = {
       }
     })
 
-    sails.inertia.flash(
-      'success',
-      inputs.enabled
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: inputs.enabled
         ? 'Bearing enabled. Redeploy this app to activate its public pages.'
         : 'Bearing settings saved.'
-    )
+    })
     return bearingPath(project.slug, environment.slug, app.slug)
   }
 }

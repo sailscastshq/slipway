@@ -175,7 +175,10 @@ module.exports = {
       })
     })
 
-    sails.inertia.flash('success', 'Thanks—your feedback is now on the board.')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Thanks—your feedback is now on the board.'
+    })
     return `${resolved.publicBasePath}/feedback`
   }
 }

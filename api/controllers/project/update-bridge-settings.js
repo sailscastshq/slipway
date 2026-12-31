@@ -53,12 +53,12 @@ module.exports = {
       details: { project: project.slug, app: app.slug }
     })
 
-    sails.inertia.flash(
-      'success',
-      enabled
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: enabled
         ? 'Bridge enabled. Redeploy this app to activate its /bridge entry point.'
         : 'Bridge access disabled.'
-    )
+    })
     return accessPath(project.slug, resolved.environment.slug, app.slug)
   }
 }

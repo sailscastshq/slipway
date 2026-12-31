@@ -99,7 +99,10 @@ module.exports = {
 
     await Project.updateOne({ id: project.id }).set(updates)
 
-    sails.inertia.flash('success', 'Project updated.')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Project updated.'
+    })
     return `/projects/${project.slug}/settings`
   }
 }

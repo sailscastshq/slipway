@@ -29,10 +29,12 @@ test(
     })
     expect(user.team).toBe(current.teams.genesisTeam.id)
     const destinationPage = await browser.request.get('/')
-    expect(destinationPage).toHaveInertiaProp(
-      'flash.success',
-      'Switched to Operations.'
-    )
+    expect(destinationPage.data.flash.toast).toEqual({
+      type: 'success',
+      message: 'Switched to Operations.'
+    })
+    expect(destinationPage.data.props.flash).toBe(undefined)
+    expect((await browser.request.get('/')).data.flash?.toast).toBe(undefined)
     expect(
       (await browser.request.get('/settings/team')).data.props.team.id
     ).toBe(destination.id)
@@ -65,7 +67,10 @@ test(
     expect(updatedTeam.logoUrl).toBe('')
 
     const page = await browser.request.get('/settings/team-profile')
-    expect(page).toHaveInertiaProp('flash.success', 'Team logo removed.')
+    expect(page.data.flash.toast).toEqual({
+      type: 'success',
+      message: 'Team logo removed.'
+    })
   }
 )
 
@@ -104,10 +109,10 @@ test(
       expect(deliveries[0].url).toBe('https://discord.example.com/test')
 
       const page = await browser.request.get('/settings/notifications')
-      expect(page).toHaveInertiaProp(
-        'flash.success',
-        'Test message sent to Discord.'
-      )
+      expect(page.data.flash.toast).toEqual({
+        type: 'success',
+        message: 'Test message sent to Discord.'
+      })
     } finally {
       global.fetch = originalFetch
     }
@@ -275,7 +280,7 @@ test(
       expect(webResponse).toHaveHeader('location', '/')
 
       const dashboard = await browser.request.get('/')
-      const webCleanup = dashboard.data.props.flash.cleanup
+      const webCleanup = dashboard.data.flash.cleanup
       expect(webCleanup.status).toBe('complete')
       expect(webCleanup.retentionPolicy).toBe('retain')
       expect(webCleanup.warnings).toEqual([])

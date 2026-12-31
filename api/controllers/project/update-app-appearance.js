@@ -49,10 +49,10 @@ module.exports = {
       ipAddress: this.req.ip,
       details: { reset }
     })
-    sails.inertia.flash(
-      'success',
-      reset ? 'Default appearance restored.' : 'App appearance saved.'
-    )
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: reset ? 'Default appearance restored.' : 'App appearance saved.'
+    })
     return `/projects/${project.slug}/environments/${environment.slug}/apps/${app.slug}/appearance`
   }
 }

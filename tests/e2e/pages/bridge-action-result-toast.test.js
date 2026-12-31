@@ -27,7 +27,8 @@ test(
         headers: { 'X-Inertia': 'true' },
         body: JSON.stringify({
           ...original,
-          props: { ...original.props, flash },
+          props: original.props,
+          flash,
           url: '/profile'
         })
       })
@@ -65,7 +66,10 @@ test(
     await page.raw.waitForTimeout(4500)
     await expect(result).toBeVisible()
     for (let i = 1; i <= 5; i++) {
-      await save({ success: 'Ordinary notice ' + i }, i)
+      await save(
+        { toast: { type: 'success', message: 'Ordinary notice ' + i } },
+        i
+      )
       await expect(
         page.raw.getByText('Ordinary notice ' + i, { exact: true })
       ).toBeVisible()

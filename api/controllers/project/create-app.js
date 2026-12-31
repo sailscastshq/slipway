@@ -129,7 +129,10 @@ module.exports = {
         isDefault: false
       }).fetch()
     } catch (err) {
-      sails.inertia.flash('error', err.message || 'Failed to create app')
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message: err.message || 'Failed to create app'
+      })
       return `/projects/${slug}/environments/${envSlug}`
     }
 
@@ -220,10 +223,10 @@ module.exports = {
             sails.log.info(
               `[git] Connected ${repoInfo.fullName} to ${project.slug}/${envSlug} (app: ${app.slug})`
             )
-            sails.inertia.flash(
-              'success',
-              `App created and ${repoInfo.fullName} connected`
-            )
+            sails.inertia.flash('toast', {
+              type: 'success',
+              message: `App created and ${repoInfo.fullName} connected`
+            })
             return `/projects/${slug}/environments/${envSlug}`
           }
         }
@@ -234,14 +237,15 @@ module.exports = {
         )
         // App was still created, just no repo link
       }
-      sails.inertia.flash(
-        'error',
-        'App created, but the repository could not be connected. Retry in app settings.'
-      )
+      sails.inertia.flash('toast', {
+        type: 'error',
+        message:
+          'App created, but the repository could not be connected. Retry in app settings.'
+      })
       return `/projects/${slug}/environments/${envSlug}`
     }
 
-    sails.inertia.flash('success', 'App created')
+    sails.inertia.flash('toast', { type: 'success', message: 'App created' })
     return `/projects/${slug}/environments/${envSlug}`
   }
 }

@@ -10,7 +10,7 @@ const isHostBridge = computed(() => page.props.hostBridgeOrigin === true)
 const preview = ref(null)
 let lastPreview
 watch(
-  () => page.props.flash?.bridgeActionPreview,
+  () => page.flash?.bridgeActionPreview,
   (value) => {
     if (isHostBridge.value && value?.id && value.id !== lastPreview) {
       lastPreview = value.id

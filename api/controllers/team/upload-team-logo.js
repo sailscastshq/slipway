@@ -111,7 +111,10 @@ module.exports = {
     })
 
     sails.inertia.refreshOnce('loggedInUser')
-    sails.inertia.flash('success', 'Team logo updated.')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Team logo updated.'
+    })
     return '/settings/team-profile'
   }
 }

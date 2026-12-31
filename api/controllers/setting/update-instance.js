@@ -130,7 +130,10 @@ module.exports = {
       ipAddress: this.req.ip
     })
 
-    sails.inertia.flash('success', 'Instance settings updated')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Instance settings updated'
+    })
     return '/settings/instance'
   }
 }

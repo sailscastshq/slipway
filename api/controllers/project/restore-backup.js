@@ -97,10 +97,10 @@ module.exports = {
     } catch (error) {
       throw { badRequest: { problems: [{ service: error.message }] } }
     }
-    sails.inertia.flash(
-      'success',
-      `Restore ${operation.id} queued. Keep writes paused until it completes.`
-    )
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: `Restore ${operation.id} queued. Keep writes paused until it completes.`
+    })
     return `/projects/${project.slug}/environments/${environment.slug}/services/${backup.service.id}`
   }
 }

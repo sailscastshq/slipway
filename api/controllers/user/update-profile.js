@@ -191,7 +191,10 @@ module.exports = {
 
     // Refresh the cached loggedInUser data so the UI shows updated info
     sails.inertia.refreshOnce('loggedInUser')
-    sails.inertia.flash('success', 'Profile updated.')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Profile updated.'
+    })
     return '/profile'
   }
 }

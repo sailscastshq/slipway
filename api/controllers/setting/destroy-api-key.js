@@ -32,7 +32,10 @@ module.exports = {
     await CliToken.destroyOne(id)
     sails.sse?.revoke?.({ tokenId: id })
 
-    sails.inertia.flash('success', 'CLI token revoked.')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'CLI token revoked.'
+    })
     return '/settings/cli-tokens'
   }
 }

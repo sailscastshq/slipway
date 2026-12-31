@@ -39,10 +39,11 @@ module.exports = {
         })
       } catch (error) {
         sails.log.warn('Bearing feedback image deletion failed:', error.message)
-        sails.inertia.flash(
-          'error',
-          'Feedback could not be deleted because its attachments could not be removed. Please try again.'
-        )
+        sails.inertia.flash('toast', {
+          type: 'error',
+          message:
+            'Feedback could not be deleted because its attachments could not be removed. Please try again.'
+        })
         return `${bearingPath(
           slug,
           envSlug,
@@ -69,7 +70,10 @@ module.exports = {
       details: { appId: String(resolved.app.id) }
     })
 
-    sails.inertia.flash('success', 'Feedback deleted.')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Feedback deleted.'
+    })
     return `${bearingPath(slug, envSlug, appSlug)}?view=feedback`
   }
 }

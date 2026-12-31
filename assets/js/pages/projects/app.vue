@@ -242,7 +242,7 @@ async function saveCustomDomain() {
       { domain: newDomain.value.trim() }
     )
     domainReadiness.value = page.props.environment.domainReadiness
-    const receipt = page.props.flash?.domainRoute
+    const receipt = page.flash?.domainRoute
     if (
       receipt?.environmentId === String(props.environment.id) &&
       receipt.domain === (newDomain.value.trim() || null)

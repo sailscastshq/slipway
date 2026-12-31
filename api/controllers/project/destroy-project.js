@@ -59,15 +59,21 @@ module.exports = {
       const projectName = project?.name || cleanup.label || slug
 
       sails.inertia.flash({
-        success: `Project "${projectName}" deleted.`,
+        toast: {
+          type: 'success',
+          message: `Project "${projectName}" deleted.`
+        },
         cleanup
       })
       return '/'
     } catch (error) {
       sails.inertia.flash({
-        error:
-          error.message ||
-          'Project cleanup paused. Try deleting the project again to resume.',
+        toast: {
+          type: 'error',
+          message:
+            error.message ||
+            'Project cleanup paused. Try deleting the project again to resume.'
+        },
         cleanup: error.cleanup || null
       })
       return project ? `/projects/${slug}/settings` : '/'

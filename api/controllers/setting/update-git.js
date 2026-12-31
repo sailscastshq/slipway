@@ -52,7 +52,10 @@ module.exports = {
 
     sails.log.info(`[git] GitHub OAuth configured by ${user.email}`)
 
-    sails.inertia.flash('success', 'GitHub OAuth configured successfully')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'GitHub OAuth configured successfully'
+    })
     return '/settings/git'
   }
 }

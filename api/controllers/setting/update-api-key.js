@@ -54,7 +54,7 @@ module.exports = {
 
     await CliToken.updateOne(id).set({ name: name.trim() })
 
-    sails.inertia.flash('success', 'Token renamed.')
+    sails.inertia.flash('toast', { type: 'success', message: 'Token renamed.' })
     return '/settings/cli-tokens'
   }
 }

@@ -161,10 +161,10 @@ module.exports = {
       ipAddress: this.req.ip,
       details: { appId: String(resolved.app.id) }
     })
-    sails.inertia.flash(
-      'success',
-      inputs.publish ? 'Update published.' : 'Draft updated.'
-    )
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: inputs.publish ? 'Update published.' : 'Draft updated.'
+    })
     return `${path}?view=updates`
   }
 }

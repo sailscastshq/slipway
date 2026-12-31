@@ -152,7 +152,10 @@ module.exports = {
       }
     })
 
-    sails.inertia.flash('success', `Invitation sent to ${normalizedEmail}.`)
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: `Invitation sent to ${normalizedEmail}.`
+    })
     return accessPath(project.slug, environment.slug, app.slug)
   }
 }
